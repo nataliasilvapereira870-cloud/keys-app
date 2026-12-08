@@ -1,8 +1,13 @@
 package com.luksstore.keys
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.widget.*
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
@@ -17,11 +22,11 @@ class MainActivity : AppCompatActivity() {
     private lateinit var keyList: LinearLayout
     private lateinit var btnList: LinearLayout
 
-    // Variável para guardar a referência do EditText de código no Dialog
+    // Variável para guardar a referência do EditText de código no Dialog de Botões
     private var campoScriptAtual: EditText? = null
 
-    // Seletor de arquivos do Android
-    private val getShFile = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.GetContent()) { uri: android.net.Uri? ->
+    // Seletor de arquivos do Android para importar o .sh
+    private val getShFile = registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
         uri?.let {
             try {
                 val inputStream = contentResolver.openInputStream(it)
@@ -45,10 +50,12 @@ class MainActivity : AppCompatActivity() {
         btnList = findViewById(R.id.btnList)
         findViewById<Button>(R.id.createKey).setOnClickListener { dialogCreateKey() }
         findViewById<Button>(R.id.addButton).setOnClickListener { dialogAddButton() }
+        
         findViewById<Switch>(R.id.onlineSwitch).setOnClickListener { v ->
             db.collection("config").document("app")
                 .set(mapOf("online" to (v as Switch).isChecked))
         }
+        
         watchKeys()
         watchButtons()
     }
@@ -67,11 +74,13 @@ class MainActivity : AppCompatActivity() {
         val preset = Spinner(this)
         preset.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item,
             listOf("Personalizado", "1 hora", "8 horas", "1 dia", "1 semana", "30 dias"))
+        
         wrap.addView(TextView(this).apply { text = "Preset de duração" })
         wrap.addView(preset)
         wrap.addView(TextView(this).apply { text = "Horas / Minutos" })
         wrap.addView(h)
         wrap.addView(m)
+        
         preset.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onNothingSelected(p: AdapterView<*>?) {}
             override fun onItemSelected(p: AdapterView<*>?, v: View?, pos: Int, id: Long) {
@@ -79,18 +88,36 @@ class MainActivity : AppCompatActivity() {
                 if (horas > 0) { h.setText(horas.toString()); m.setText("0") }
             }
         }
+        
         androidx.appcompat.app.AlertDialog.Builder(this)
             .setTitle("Criar Key").setView(wrap)
             .setPositiveButton("Gerar") { _, _ ->
                 val ms = (h.text.toString().toLongOrNull() ?: 0L) * 3600_000L +
                          (m.text.toString().toLongOrNull() ?: 0L) * 60_000L
                 if (ms <= 0) { toast("Duração inválida"); return@setPositiveButton }
+                
                 val code = "LUKS-" + UUID.randomUUID().toString().take(4).uppercase() +
                            "-" + UUID.randomUUID().toString().take(4).uppercase()
                 val now = System.currentTimeMillis()
+                
                 db.collection("keys").document(code)
                     .set(KeyEntry(code, ms, now, now + ms, "", false, false))
-                toast("Key: $code")
+                    .addOnSuccessListener {
+                        // 1. Copia para a Área de Transferência automaticamente
+                        val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                        val clip = ClipData.newPlainText("Key Gerada", code)
+                        clipboard.setPrimaryClip(clip)
+
+                        // 2. Mostra um Dialog avisando que foi copiada
+                        androidx.appcompat.app.AlertDialog.Builder(this)
+                            .setTitle("Key Gerada e Copiada! ✅")
+                            .setMessage("A Key já está na sua área de transferência.\n\n$code")
+                            .setPositiveButton("OK", null)
+                            .show()
+                    }
+                    .addOnFailureListener { e ->
+                        toast("Erro ao criar Key: ${e.message}")
+                    }
             }
             .setNegativeButton("Cancelar", null).show()
     }
@@ -102,11 +129,10 @@ class MainActivity : AppCompatActivity() {
         val backup = v.findViewById<EditText>(R.id.fBackup)
         val color = v.findViewById<Spinner>(R.id.fColor)
         
-        // CONFIGURAÇÃO DO BOTÃO DE IMPORTAR ARQUIVO
+        // Configura o botão de importar arquivo
         campoScriptAtual = script 
         val btnImportSh = v.findViewById<Button>(R.id.btnImportSh)
         btnImportSh.setOnClickListener {
-            // Abre o gerenciador de arquivos pedindo qualquer tipo de arquivo
             getShFile.launch("*/*") 
         }
 
