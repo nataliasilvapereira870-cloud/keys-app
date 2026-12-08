@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#000000">
+  <LinearLayout android:orientation="vertical" android:padding="16dp"
+      android:layout_width="match_parent" android:layout_height="wrap_content">
+    <ImageView android:layout_width="140dp" android:layout_height="46dp"
+        android:src="@drawable/logo" android:layout_gravity="center_horizontal"
+        android:contentDescription="Luks Store"/>
+    <TextView android:text="LUKS STORE 👑" android:textColor="#A020F0"
+        android:textStyle="bold" android:textSize="18sp"
+        android:gravity="center" android:paddingBottom="16dp"
+        android:layout_width="match_parent" android:layout_height="wrap_content"/>
+    <Switch android:id="@+id/onlineSwitch" android:text="App Online"
+        android:textColor="#FFFFFF" android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+    <Button android:id="@+id/createKey" android:text="CRIAR KEY"
+        android:backgroundTint="#A020F0" android:textColor="#FFFFFF"
+        android:layout_width="match_parent" android:layout_height="wrap_content"/>
+    <Button android:id="@+id/addButton" android:text="ADICIONAR BOTÃO"
+        android:backgroundTint="#000000" android:textColor="#A020F0"
+        android:layout_width="match_parent" android:layout_height="wrap_content"/>
+    <TextView android:text="— BOTÕES —" android:textColor="#FFFFFF"
+        android:paddingTop="16dp" android:layout_width="wrap_content"
+        android:layout_height="wrap_content"/>
+    <LinearLayout android:id="@+id/btnList" android:orientation="vertical"
+        android:layout_width="match_parent" android:layout_height="wrap_content"/>
+    <TextView android:text="— KEYS —" android:textColor="#FFFFFF"
+        android:paddingTop="16dp" android:layout_width="wrap_content"
+        android:layout_height="wrap_content"/>
+    <LinearLayout android:id="@+id/keyList" android:orientation="vertical"
+        android:layout_width="match_parent" android:layout_height="wrap_content"/>
+  </LinearLayout>
+</ScrollView>
