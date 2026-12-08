@@ -28,11 +28,15 @@ class MainActivity : AppCompatActivity() {
         uri?.let {
             try {
                 val inputStream = contentResolver.openInputStream(it)
-                val scriptContent = inputStream?.bufferedReader()?.use { reader -> reader.readText() }
+                var scriptContent = inputStream?.bufferedReader()?.use { reader -> reader.readText() }
+                
+                // LIMPA AS QUEBRAS DE LINHA DO WINDOWS AQUI
+                scriptContent = scriptContent?.replace("\r\n", "\n")?.replace("\r", "\n")
+                
                 campoScriptAtual?.setText(scriptContent)
-                Toast.makeText(this, "Script importado!", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Script importado com sucesso!", Toast.LENGTH_SHORT).show()
             } catch (e: Exception) {
-                Toast.makeText(this, "Erro: ${e.message}", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Erro ao ler arquivo: ${e.message}", Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -101,18 +105,11 @@ class MainActivity : AppCompatActivity() {
                            "-" + UUID.randomUUID().toString().take(4).uppercase()
                 val now = System.currentTimeMillis()
                 
-                // Cria a key SEM activatedAt e expiresAt. Ela só vai contar depois.
                 db.collection("keys").document(code)
                     .set(KeyEntry(
-                        code = code, 
-                        durationMs = ms, 
-                        createdAt = now, 
-                        activatedAt = 0L, 
-                        expiresAt = 0L, 
-                        deviceIds = emptyList(), 
-                        maxDevices = limit, 
-                        active = false, 
-                        revoked = false
+                        code = code, durationMs = ms, createdAt = now, activatedAt = 0L, 
+                        expiresAt = 0L, deviceIds = emptyList(), maxDevices = limit, 
+                        active = false, revoked = false
                     ))
                     .addOnSuccessListener {
                         val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
