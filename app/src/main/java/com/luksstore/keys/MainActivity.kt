@@ -22,17 +22,13 @@ class MainActivity : AppCompatActivity() {
     private lateinit var keyList: LinearLayout
     private lateinit var btnList: LinearLayout
 
-    // Variável para guardar a referência do EditText de código no Dialog de Botões
     private var campoScriptAtual: EditText? = null
 
-    // Seletor de arquivos do Android para importar o .sh
     private val getShFile = registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
         uri?.let {
             try {
                 val inputStream = contentResolver.openInputStream(it)
                 val scriptContent = inputStream?.bufferedReader()?.use { reader -> reader.readText() }
-                
-                // Insere o texto do arquivo no EditText
                 campoScriptAtual?.setText(scriptContent)
                 Toast.makeText(this, "Script importado com sucesso!", Toast.LENGTH_SHORT).show()
             } catch (e: Exception) {
@@ -103,12 +99,10 @@ class MainActivity : AppCompatActivity() {
                 db.collection("keys").document(code)
                     .set(KeyEntry(code, ms, now, now + ms, "", false, false))
                     .addOnSuccessListener {
-                        // 1. Copia para a Área de Transferência automaticamente
                         val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                         val clip = ClipData.newPlainText("Key Gerada", code)
                         clipboard.setPrimaryClip(clip)
 
-                        // 2. Mostra um Dialog avisando que foi copiada
                         androidx.appcompat.app.AlertDialog.Builder(this)
                             .setTitle("Key Gerada e Copiada! ✅")
                             .setMessage("A Key já está na sua área de transferência.\n\n$code")
@@ -129,7 +123,6 @@ class MainActivity : AppCompatActivity() {
         val backup = v.findViewById<EditText>(R.id.fBackup)
         val color = v.findViewById<Spinner>(R.id.fColor)
         
-        // Configura o botão de importar arquivo
         campoScriptAtual = script 
         val btnImportSh = v.findViewById<Button>(R.id.btnImportSh)
         btnImportSh.setOnClickListener {
@@ -165,7 +158,7 @@ class MainActivity : AppCompatActivity() {
                     else -> "LIVRE"
                 }
                 val row = TextView(this).apply {
-                    text = "${k.code}\n$estado"
+                    text = "${k.code}\n$estado\n(Segure para copiar)"
                     setTextColor(when {
                         k.revoked -> 0xFFFF1744.toInt()
                         k.active -> 0xFF00E676.toInt()
@@ -173,6 +166,15 @@ class MainActivity : AppCompatActivity() {
                     })
                     setPadding(24, 24, 24, 24)
                 }
+                
+                row.setOnLongClickListener {
+                    val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                    val clip = ClipData.newPlainText("Key Copiada", k.code)
+                    clipboard.setPrimaryClip(clip)
+                    toast("Key copiada: ${k.code}")
+                    true
+                }
+
                 row.setOnClickListener { toggleRevoke(k) }
                 keyList.addView(row)
             }
@@ -181,10 +183,14 @@ class MainActivity : AppCompatActivity() {
 
     private fun toggleRevoke(k: KeyEntry) {
         androidx.appcompat.app.AlertDialog.Builder(this)
-            .setTitle(k.code).setMessage("Revogar / liberar esta key?")
-            .setPositiveButton("Revogar") { _, _ ->
+            .setTitle(k.code)
+            .setMessage("O que deseja fazer com esta Key?")
+            .setPositiveButton("Revogar (Chutar)") { _, _ ->
                 db.collection("keys").document(k.code)
-                    .update("revoked", !k.revoked, "active", false)
+                    .update("revoked", true, "active", false)
+            }
+            .setNeutralButton("Excluir de vez") { _, _ ->
+                db.collection("keys").document(k.code).delete()
             }
             .setNegativeButton("Voltar", null).show()
     }
