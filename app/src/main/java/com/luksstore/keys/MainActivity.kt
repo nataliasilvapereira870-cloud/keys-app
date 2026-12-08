@@ -17,6 +17,25 @@ class MainActivity : AppCompatActivity() {
     private lateinit var keyList: LinearLayout
     private lateinit var btnList: LinearLayout
 
+    // Variável para guardar a referência do EditText de código no Dialog
+    private var campoScriptAtual: EditText? = null
+
+    // Seletor de arquivos do Android
+    private val getShFile = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.GetContent()) { uri: android.net.Uri? ->
+        uri?.let {
+            try {
+                val inputStream = contentResolver.openInputStream(it)
+                val scriptContent = inputStream?.bufferedReader()?.use { reader -> reader.readText() }
+                
+                // Insere o texto do arquivo no EditText
+                campoScriptAtual?.setText(scriptContent)
+                Toast.makeText(this, "Script importado com sucesso!", Toast.LENGTH_SHORT).show()
+            } catch (e: Exception) {
+                Toast.makeText(this, "Erro ao ler arquivo: ${e.message}", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
@@ -82,8 +101,18 @@ class MainActivity : AppCompatActivity() {
         val script = v.findViewById<EditText>(R.id.fScript)
         val backup = v.findViewById<EditText>(R.id.fBackup)
         val color = v.findViewById<Spinner>(R.id.fColor)
+        
+        // CONFIGURAÇÃO DO BOTÃO DE IMPORTAR ARQUIVO
+        campoScriptAtual = script 
+        val btnImportSh = v.findViewById<Button>(R.id.btnImportSh)
+        btnImportSh.setOnClickListener {
+            // Abre o gerenciador de arquivos pedindo qualquer tipo de arquivo
+            getShFile.launch("*/*") 
+        }
+
         color.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item,
             listOf("Amarelo", "Roxo", "Vermelho", "Verde", "Azul"))
+            
         androidx.appcompat.app.AlertDialog.Builder(this)
             .setTitle("Novo Botão").setView(v)
             .setPositiveButton("Salvar") { _, _ ->
