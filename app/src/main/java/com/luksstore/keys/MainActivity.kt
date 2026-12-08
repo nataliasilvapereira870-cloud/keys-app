@@ -30,9 +30,9 @@ class MainActivity : AppCompatActivity() {
                 val inputStream = contentResolver.openInputStream(it)
                 val scriptContent = inputStream?.bufferedReader()?.use { reader -> reader.readText() }
                 campoScriptAtual?.setText(scriptContent)
-                Toast.makeText(this, "Script importado com sucesso!", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Script importado!", Toast.LENGTH_SHORT).show()
             } catch (e: Exception) {
-                Toast.makeText(this, "Erro ao ler arquivo: ${e.message}", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Erro: ${e.message}", Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -48,8 +48,7 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.addButton).setOnClickListener { dialogAddButton() }
         
         findViewById<Switch>(R.id.onlineSwitch).setOnClickListener { v ->
-            db.collection("config").document("app")
-                .set(mapOf("online" to (v as Switch).isChecked))
+            db.collection("config").document("app").set(mapOf("online" to (v as Switch).isChecked))
         }
         
         watchKeys()
@@ -61,12 +60,15 @@ class MainActivity : AppCompatActivity() {
             orientation = LinearLayout.VERTICAL
             setPadding(48, 24, 48, 0)
         }
-        val h = EditText(this).apply {
-            hint = "Horas"; inputType = android.text.InputType.TYPE_CLASS_NUMBER
+        val h = EditText(this).apply { hint = "Horas"; inputType = android.text.InputType.TYPE_CLASS_NUMBER }
+        val m = EditText(this).apply { hint = "Minutos"; inputType = android.text.InputType.TYPE_CLASS_NUMBER }
+        
+        val deviceLimit = EditText(this).apply { 
+            hint = "Limite de Dispositivos (1 a 4)"; 
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER 
+            setText("1")
         }
-        val m = EditText(this).apply {
-            hint = "Minutos"; inputType = android.text.InputType.TYPE_CLASS_NUMBER
-        }
+
         val preset = Spinner(this)
         preset.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item,
             listOf("Personalizado", "1 hora", "8 horas", "1 dia", "1 semana", "30 dias"))
@@ -76,6 +78,8 @@ class MainActivity : AppCompatActivity() {
         wrap.addView(TextView(this).apply { text = "Horas / Minutos" })
         wrap.addView(h)
         wrap.addView(m)
+        wrap.addView(TextView(this).apply { text = "Limite de Aparelhos (Padrão 1)" })
+        wrap.addView(deviceLimit)
         
         preset.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onNothingSelected(p: AdapterView<*>?) {}
@@ -92,25 +96,31 @@ class MainActivity : AppCompatActivity() {
                          (m.text.toString().toLongOrNull() ?: 0L) * 60_000L
                 if (ms <= 0) { toast("Duração inválida"); return@setPositiveButton }
                 
+                val limit = deviceLimit.text.toString().toIntOrNull() ?: 1
                 val code = "LUKS-" + UUID.randomUUID().toString().take(4).uppercase() +
                            "-" + UUID.randomUUID().toString().take(4).uppercase()
                 val now = System.currentTimeMillis()
                 
+                // Cria a key SEM activatedAt e expiresAt. Ela só vai contar depois.
                 db.collection("keys").document(code)
-                    .set(KeyEntry(code, ms, now, now + ms, "", false, false))
+                    .set(KeyEntry(
+                        code = code, 
+                        durationMs = ms, 
+                        createdAt = now, 
+                        activatedAt = 0L, 
+                        expiresAt = 0L, 
+                        deviceIds = emptyList(), 
+                        maxDevices = limit, 
+                        active = false, 
+                        revoked = false
+                    ))
                     .addOnSuccessListener {
                         val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                        val clip = ClipData.newPlainText("Key Gerada", code)
-                        clipboard.setPrimaryClip(clip)
-
+                        clipboard.setPrimaryClip(ClipData.newPlainText("Key Gerada", code))
                         androidx.appcompat.app.AlertDialog.Builder(this)
-                            .setTitle("Key Gerada e Copiada! ✅")
-                            .setMessage("A Key já está na sua área de transferência.\n\n$code")
-                            .setPositiveButton("OK", null)
-                            .show()
-                    }
-                    .addOnFailureListener { e ->
-                        toast("Erro ao criar Key: ${e.message}")
+                            .setTitle("Key Copiada! ✅")
+                            .setMessage("$code\n\nLimite: $limit aparelho(s)")
+                            .setPositiveButton("OK", null).show()
                     }
             }
             .setNegativeButton("Cancelar", null).show()
@@ -124,10 +134,7 @@ class MainActivity : AppCompatActivity() {
         val color = v.findViewById<Spinner>(R.id.fColor)
         
         campoScriptAtual = script 
-        val btnImportSh = v.findViewById<Button>(R.id.btnImportSh)
-        btnImportSh.setOnClickListener {
-            getShFile.launch("*/*") 
-        }
+        v.findViewById<Button>(R.id.btnImportSh).setOnClickListener { getShFile.launch("*/*") }
 
         color.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item,
             listOf("Amarelo", "Roxo", "Vermelho", "Verde", "Azul"))
@@ -148,20 +155,20 @@ class MainActivity : AppCompatActivity() {
 
     private fun watchKeys() {
         keyListener = db.collection("keys").addSnapshotListener { snap, err ->
-            if (err != null) { toast("Sem permissão: ${err.message}"); return@addSnapshotListener }
+            if (err != null) return@addSnapshotListener
             keyList.removeAllViews()
             snap?.documents?.sortedByDescending { it.getLong("createdAt") ?: 0L }?.forEach { doc ->
                 val k = doc.toObject(KeyEntry::class.java) ?: return@forEach
                 val estado = when {
                     k.revoked -> "REVOGADA"
-                    k.active -> "EM USO • ${k.deviceId.take(8)}"
-                    else -> "LIVRE"
+                    k.activatedAt > 0L -> "EM USO • ${k.deviceIds.size}/${k.maxDevices} disp."
+                    else -> "LIVRE (Não ativada)"
                 }
                 val row = TextView(this).apply {
                     text = "${k.code}\n$estado\n(Segure para copiar)"
                     setTextColor(when {
                         k.revoked -> 0xFFFF1744.toInt()
-                        k.active -> 0xFF00E676.toInt()
+                        k.activatedAt > 0L -> 0xFF00E676.toInt()
                         else -> 0xFFA020F0.toInt()
                     })
                     setPadding(24, 24, 24, 24)
@@ -169,12 +176,10 @@ class MainActivity : AppCompatActivity() {
                 
                 row.setOnLongClickListener {
                     val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                    val clip = ClipData.newPlainText("Key Copiada", k.code)
-                    clipboard.setPrimaryClip(clip)
-                    toast("Key copiada: ${k.code}")
+                    clipboard.setPrimaryClip(ClipData.newPlainText("Key", k.code))
+                    toast("Copiada!")
                     true
                 }
-
                 row.setOnClickListener { toggleRevoke(k) }
                 keyList.addView(row)
             }
@@ -184,12 +189,10 @@ class MainActivity : AppCompatActivity() {
     private fun toggleRevoke(k: KeyEntry) {
         androidx.appcompat.app.AlertDialog.Builder(this)
             .setTitle(k.code)
-            .setMessage("O que deseja fazer com esta Key?")
             .setPositiveButton("Revogar (Chutar)") { _, _ ->
-                db.collection("keys").document(k.code)
-                    .update("revoked", true, "active", false)
+                db.collection("keys").document(k.code).update("revoked", true, "active", false)
             }
-            .setNeutralButton("Excluir de vez") { _, _ ->
+            .setNeutralButton("Excluir") { _, _ ->
                 db.collection("keys").document(k.code).delete()
             }
             .setNegativeButton("Voltar", null).show()
@@ -219,8 +222,5 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun toast(s: String) = Toast.makeText(this, s, Toast.LENGTH_LONG).show()
-
-    override fun onDestroy() {
-        keyListener?.remove(); btnListener?.remove(); super.onDestroy()
-    }
+    override fun onDestroy() { keyListener?.remove(); btnListener?.remove(); super.onDestroy() }
 }
