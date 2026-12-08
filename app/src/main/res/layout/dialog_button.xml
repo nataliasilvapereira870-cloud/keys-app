@@ -2,13 +2,23 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:orientation="vertical" android:padding="16dp"
     android:layout_width="match_parent" android:layout_height="wrap_content">
+  
   <EditText android:id="@+id/fLabel" android:hint="Nome do botão"
       android:layout_width="match_parent" android:layout_height="wrap_content"/>
+  
   <Spinner android:id="@+id/fColor" android:layout_width="match_parent"
       android:layout_height="wrap_content"/>
+  
   <EditText android:id="@+id/fScript" android:hint="Código sh"
       android:minLines="5" android:gravity="top" android:fontFamily="monospace"
       android:layout_width="match_parent" android:layout_height="wrap_content"/>
+  
+  <!-- BOTÃO ADICIONADO AQUI -->
+  <Button android:id="@+id/btnImportSh"
+      android:text="📂 Importar arquivo .sh do celular"
+      android:layout_width="match_parent" android:layout_height="wrap_content"
+      android:layout_marginBottom="8dp"/>
+  
   <EditText android:id="@+id/fBackup" android:hint="Caminhos p/ backup (1 por linha)"
       android:layout_width="match_parent" android:layout_height="wrap_content"/>
 </LinearLayout>
