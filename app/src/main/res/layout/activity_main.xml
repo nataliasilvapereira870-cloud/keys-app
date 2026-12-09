@@ -53,6 +53,16 @@
             android:text="ADICIONAR ITEM NO MENU (LINKS/DOWNLOADS)"
             android:backgroundTint="#2979FF"
             android:textColor="#FFFFFF"
+            android:layout_marginBottom="8dp"/>
+            
+        <!-- NOVO BOTÃO DE NOTIFICAÇÃO -->
+        <Button
+            android:id="@+id/btnSendNotification"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="ENVIAR NOTIFICAÇÃO AOS CLIENTES"
+            android:backgroundTint="#FF1744"
+            android:textColor="#FFFFFF"
             android:layout_marginBottom="16dp"/>
 
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="— KEYS —" android:textColor="#FFFFFF" android:textStyle="bold"/>
