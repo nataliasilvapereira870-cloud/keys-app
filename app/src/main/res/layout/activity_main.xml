@@ -138,12 +138,11 @@
                     android:id="@+id/btnSendNotification"
                     android:layout_width="match_parent"
                     android:layout_height="50dp"
-                    android:text="📢 ENVIAR NOTIFICAÇÃO AOS CLIENTES"
+                    android:text="📢 ENVIAR NOTIFICAÇÃO"
                     android:backgroundTint="#FF1744"
                     android:textColor="#FFFFFF"
                     android:layout_marginBottom="8dp"/>
 
-                <!-- BOTÃO DE ATUALIZAÇÃO -->
                 <Button
                     android:id="@+id/btnSendUpdate"
                     android:layout_width="match_parent"
@@ -154,8 +153,17 @@
                     android:textStyle="bold"
                     android:layout_marginBottom="16dp"/>
 
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="— ITENS DO MENU —" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginTop="8dp"/>
                 <LinearLayout
                     android:id="@+id/menuList"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:layout_marginBottom="16dp"/>
+
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="— ATUALIZAÇÕES ENVIADAS —" android:textColor="#FFFFFF" android:textStyle="bold"/>
+                <LinearLayout
+                    android:id="@+id/updateList"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"/>
