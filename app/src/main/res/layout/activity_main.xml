@@ -141,6 +141,17 @@
                     android:text="📢 ENVIAR NOTIFICAÇÃO AOS CLIENTES"
                     android:backgroundTint="#FF1744"
                     android:textColor="#FFFFFF"
+                    android:layout_marginBottom="8dp"/>
+
+                <!-- BOTÃO DE ATUALIZAÇÃO -->
+                <Button
+                    android:id="@+id/btnSendUpdate"
+                    android:layout_width="match_parent"
+                    android:layout_height="50dp"
+                    android:text="🚀 ENVIAR ATUALIZAÇÃO (OTA)"
+                    android:backgroundTint="#FF9800"
+                    android:textColor="#000000"
+                    android:textStyle="bold"
                     android:layout_marginBottom="16dp"/>
 
                 <LinearLayout
