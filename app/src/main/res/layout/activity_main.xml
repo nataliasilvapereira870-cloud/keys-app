@@ -2,34 +2,101 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#000000">
-  <LinearLayout android:orientation="vertical" android:padding="16dp"
-      android:layout_width="match_parent" android:layout_height="wrap_content">
-    <ImageView android:layout_width="140dp" android:layout_height="46dp"
-        android:src="@drawable/logo" android:layout_gravity="center_horizontal"
-        android:contentDescription="Luks Store"/>
-    <TextView android:text="LUKS STORE 👑" android:textColor="#A020F0"
-        android:textStyle="bold" android:textSize="18sp"
-        android:gravity="center" android:paddingBottom="16dp"
-        android:layout_width="match_parent" android:layout_height="wrap_content"/>
-    <Switch android:id="@+id/onlineSwitch" android:text="App Online"
-        android:textColor="#FFFFFF" android:layout_width="match_parent"
-        android:layout_height="wrap_content"/>
-    <Button android:id="@+id/createKey" android:text="CRIAR KEY"
-        android:backgroundTint="#A020F0" android:textColor="#FFFFFF"
-        android:layout_width="match_parent" android:layout_height="wrap_content"/>
-    <Button android:id="@+id/addButton" android:text="ADICIONAR BOTÃO"
-        android:backgroundTint="#000000" android:textColor="#A020F0"
-        android:layout_width="match_parent" android:layout_height="wrap_content"/>
-    <TextView android:text="— BOTÕES —" android:textColor="#FFFFFF"
-        android:paddingTop="16dp" android:layout_width="wrap_content"
-        android:layout_height="wrap_content"/>
-    <LinearLayout android:id="@+id/btnList" android:orientation="vertical"
-        android:layout_width="match_parent" android:layout_height="wrap_content"/>
-    <TextView android:text="— KEYS —" android:textColor="#FFFFFF"
-        android:paddingTop="16dp" android:layout_width="wrap_content"
-        android:layout_height="wrap_content"/>
-    <LinearLayout android:id="@+id/keyList" android:orientation="vertical"
-        android:layout_width="match_parent" android:layout_height="wrap_content"/>
-  </LinearLayout>
+    android:background="#121212">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="LUKS STORE ADMIN 👑"
+            android:textColor="#A020F0"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            android:gravity="center"
+            android:layout_marginBottom="16dp"/>
+
+        <Switch
+            android:id="@+id/onlineSwitch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="App Online"
+            android:textColor="#FFFFFF"
+            android:layout_marginBottom="16dp"/>
+
+        <Button
+            android:id="@+id/createKey"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="CRIAR KEY"
+            android:backgroundTint="#A020F0"
+            android:textColor="#FFFFFF"
+            android:layout_marginBottom="8dp"/>
+
+        <Button
+            android:id="@+id/addButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="ADICIONAR BOTÃO (SCRIPT)"
+            android:backgroundTint="#A020F0"
+            android:textColor="#FFFFFF"
+            android:layout_marginBottom="8dp"/>
+            
+        <!-- NOVO BOTÃO PARA O MENU LATERAL -->
+        <Button
+            android:id="@+id/btnAddMenu"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="ADICIONAR ITEM NO MENU (LINKS/DOWNLOADS)"
+            android:backgroundTint="#2979FF"
+            android:textColor="#FFFFFF"
+            android:layout_marginBottom="16dp"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="— KEYS —"
+            android:textColor="#FFFFFF"
+            android:textStyle="bold"/>
+
+        <LinearLayout
+            android:id="@+id/keyList"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginBottom="16dp"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="— BOTÕES —"
+            android:textColor="#FFFFFF"
+            android:textStyle="bold"/>
+
+        <LinearLayout
+            android:id="@+id/btnList"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginBottom="16dp"/>
+            
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="— MENU LATERAL —"
+            android:textColor="#FFFFFF"
+            android:textStyle="bold"/>
+
+        <!-- LISTA DO MENU LATERAL ADICIONADA AQUI -->
+        <LinearLayout
+            android:id="@+id/menuList"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"/>
+
+    </LinearLayout>
 </ScrollView>
