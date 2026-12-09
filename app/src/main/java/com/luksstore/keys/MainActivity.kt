@@ -17,7 +17,6 @@ import java.util.UUID
 class MainActivity : AppCompatActivity() {
 
     private val db by lazy { FirebaseFirestore.getInstance() }
-    
     private var keyListener: ListenerRegistration? = null
     private var btnListener: ListenerRegistration? = null
     private var menuListener: ListenerRegistration? = null
@@ -28,7 +27,6 @@ class MainActivity : AppCompatActivity() {
 
     private var campoScriptAtual: EditText? = null
 
-    // Seletor de arquivo .sh (Para os botões de script)
     private val getShFile = registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
         uri?.let {
             try {
@@ -64,38 +62,62 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun dialogAddMenuItem() {
-        val wrap = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(48, 24, 48, 0) }
-        val title = EditText(this).apply { hint = "Nome (Ex: Suporte, TikTok, Baixar KernelSU)" }
+        val wrap = LinearLayout(this).apply { 
+            orientation = LinearLayout.VERTICAL; 
+            setPadding(48, 24, 48, 0) 
+            // Colocamos dentro de um ScrollView para não quebrar em telas pequenas
+            val scroll = ScrollView(this)
+            scroll.addView(this)
+        }
+        
+        val title = EditText(this).apply { hint = "Título (Ex: ABAIXE O ANTHY BAN)" }
         val type = Spinner(this).apply {
             adapter = ArrayAdapter(this@MainActivity, android.R.layout.simple_spinner_dropdown_item, 
-                listOf("Link Externo (TikTok/Insta/Drive)", "Script Sh (Análise)", "Apenas Texto"))
+                listOf("Download de Arquivo", "Link Externo (Instagram/TikTok)", "Script Sh (Análise)", "Apenas Texto"))
         }
-        val instruction = EditText(this).apply { hint = "Texto acima do botão (opcional)" }
-        val content = EditText(this).apply { hint = "Cole o Link ou Código Sh aqui" }
+        val icon = Spinner(this).apply {
+            adapter = ArrayAdapter(this@MainActivity, android.R.layout.simple_spinner_dropdown_item, 
+                listOf("📥 Download", "📱 Rede Social", "🛠 Suporte", "📄 Texto", "🎬 Vídeo"))
+        }
+        val videoUrl = EditText(this).apply { hint = "Link do Vídeo (YouTube) - Opcional" }
+        val actionUrl = EditText(this).apply { hint = "Link de Download/Ação (Ex: Drive)" }
+        val scriptCode = EditText(this).apply { hint = "Cole o Código Sh aqui (se for Suporte)" }
+        val description = EditText(this).apply { hint = "Descrição abaixo do vídeo" }
 
         wrap.addView(title)
+        wrap.addView(TextView(this).apply { text = "Tipo de Ação:" })
         wrap.addView(type)
-        wrap.addView(instruction)
-        wrap.addView(content)
+        wrap.addView(TextView(this).apply { text = "Ícone visual:" })
+        wrap.addView(icon)
+        wrap.addView(TextView(this).apply { text = "Link do Vídeo (YouTube):" })
+        wrap.addView(videoUrl)
+        wrap.addView(TextView(this).apply { text = "Link de Download/Ação:" })
+        wrap.addView(actionUrl)
+        wrap.addView(TextView(this).apply { text = "Código Sh:" })
+        wrap.addView(scriptCode)
+        wrap.addView(TextView(this).apply { text = "Descrição:" })
+        wrap.addView(description)
+
+        val scrollView = ScrollView(this).apply { addView(wrap) }
 
         androidx.appcompat.app.AlertDialog.Builder(this)
-            .setTitle("Novo Item no Menu").setView(wrap)
+            .setTitle("Criar Nova Aba no Menu").setView(scrollView)
             .setPositiveButton("Salvar") { _, _ ->
                 val t = type.selectedItemPosition
                 val data = mapOf(
                     "title" to title.text.toString(),
-                    "type" to when(t) { 0 -> "link"; 1 -> "script"; else -> "text" },
-                    "instruction" to instruction.text.toString(),
-                    "content" to content.text.toString()
+                    "type" to when(t) { 0 -> "download"; 1 -> "link"; 2 -> "script"; else -> "text" },
+                    "icon" to when(icon.selectedItemPosition) { 0 -> "📥"; 1 -> "📱"; 2 -> "🛠"; 3 -> "📄"; else -> "🎬" },
+                    "videoUrl" to videoUrl.text.toString(),
+                    "actionUrl" to actionUrl.text.toString(),
+                    "scriptCode" to scriptCode.text.toString(),
+                    "description" to description.text.toString()
                 )
                 db.collection("menu_items").add(data)
-                Toast.makeText(this, "Item adicionado!", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Aba criada com sucesso!", Toast.LENGTH_SHORT).show()
             }
             .setNegativeButton("Cancelar", null).show()
     }
-
-    // ... (As funções dialogCreateKey, dialogAddButton, watchKeys, watchButtons e watchMenu continuam IGUAIS àquelas que te mandei na mensagem anterior) ...
-    // Vou colar elas aqui embaixo para você não precisar procurar:
 
     private fun dialogCreateKey() {
         val wrap = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(48, 24, 48, 0) }
@@ -205,8 +227,9 @@ class MainActivity : AppCompatActivity() {
             menuList.removeAllViews()
             snap?.documents?.forEach { doc ->
                 val title = doc.getString("title") ?: "Sem Nome"
+                val icon = doc.getString("icon") ?: "📌"
                 val row = TextView(this).apply {
-                    text = "📌 $title"
+                    text = "$icon $title"
                     setPadding(24, 24, 24, 24)
                     setTextColor(0xFF2979FF.toInt())
                 }
