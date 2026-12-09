@@ -13,10 +13,11 @@ data class KeyEntry(
     val code: String = "",
     val durationMs: Long = 0L,
     val createdAt: Long = 0L,
-    val activatedAt: Long = 0L, // 0 significa que ainda não foi ativada
+    val activatedAt: Long = 0L,
     val expiresAt: Long = 0L,
-    val deviceIds: List<String> = emptyList(), // Lista de aparelhos
-    val maxDevices: Int = 1, // Limite de aparelhos
+    val deviceIds: List<String> = emptyList(),
+    val maxDevices: Int = 1,
     val active: Boolean = false,
-    val revoked: Boolean = false
+    val revoked: Boolean = false,
+    val allowScreenshots: Boolean = false // NOVO: Permite Print
 )
