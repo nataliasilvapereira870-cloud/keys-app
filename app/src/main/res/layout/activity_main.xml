@@ -46,7 +46,6 @@
             android:textColor="#FFFFFF"
             android:layout_marginBottom="8dp"/>
             
-        <!-- NOVO BOTÃO PARA O MENU LATERAL -->
         <Button
             android:id="@+id/btnAddMenu"
             android:layout_width="match_parent"
@@ -56,47 +55,14 @@
             android:textColor="#FFFFFF"
             android:layout_marginBottom="16dp"/>
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="— KEYS —"
-            android:textColor="#FFFFFF"
-            android:textStyle="bold"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="— KEYS —" android:textColor="#FFFFFF" android:textStyle="bold"/>
+        <LinearLayout android:id="@+id/keyList" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginBottom="16dp"/>
 
-        <LinearLayout
-            android:id="@+id/keyList"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:layout_marginBottom="16dp"/>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="— BOTÕES —"
-            android:textColor="#FFFFFF"
-            android:textStyle="bold"/>
-
-        <LinearLayout
-            android:id="@+id/btnList"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:layout_marginBottom="16dp"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="— BOTÕES —" android:textColor="#FFFFFF" android:textStyle="bold"/>
+        <LinearLayout android:id="@+id/btnList" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginBottom="16dp"/>
             
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="— MENU LATERAL —"
-            android:textColor="#FFFFFF"
-            android:textStyle="bold"/>
-
-        <!-- LISTA DO MENU LATERAL ADICIONADA AQUI -->
-        <LinearLayout
-            android:id="@+id/menuList"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="— MENU LATERAL —" android:textColor="#FFFFFF" android:textStyle="bold"/>
+        <LinearLayout android:id="@+id/menuList" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"/>
 
     </LinearLayout>
 </ScrollView>
