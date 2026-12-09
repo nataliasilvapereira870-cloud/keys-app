@@ -52,6 +52,9 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.addButton).setOnClickListener { dialogAddButton() }
         findViewById<Button>(R.id.btnAddMenu).setOnClickListener { dialogAddMenuItem() }
         
+        // NOVO BOTÃO DE NOTIFICAÇÃO
+        findViewById<Button>(R.id.btnSendNotification).setOnClickListener { dialogSendNotification() }
+        
         findViewById<Switch>(R.id.onlineSwitch).setOnClickListener { v ->
             db.collection("config").document("app").set(mapOf("online" to (v as Switch).isChecked))
         }
@@ -61,13 +64,36 @@ class MainActivity : AppCompatActivity() {
         watchMenu()
     }
 
-    private fun dialogAddMenuItem() {
-        // --- CORREÇÃO AQUI: O Context correto é this@MainActivity ---
-        val wrap = LinearLayout(this@MainActivity).apply { 
-            orientation = LinearLayout.VERTICAL; 
-            setPadding(48, 24, 48, 0) 
+    private fun dialogSendNotification() {
+        val input = EditText(this).apply { hint = "Digite a mensagem (Ex: Promoção 50% OFF!)" }
+        val wrap = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(48, 24, 48, 0)
+            addView(input)
         }
-        
+
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle("Nova Notificação")
+            .setView(wrap)
+            .setPositiveButton("Enviar") { _, _ ->
+                val msg = input.text.toString()
+                if (msg.isNotEmpty()) {
+                    db.collection("config").document("notification")
+                        .set(mapOf("active" to true, "message" to msg))
+                    Toast.makeText(this, "Notificação enviada!", Toast.LENGTH_SHORT).show()
+                }
+            }
+            .setNeutralButton("Desativar Banner") { _, _ ->
+                db.collection("config").document("notification")
+                    .set(mapOf("active" to false, "message" to ""))
+                Toast.makeText(this, "Notificação desativada.", Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton("Cancelar", null)
+            .show()
+    }
+
+    private fun dialogAddMenuItem() {
+        val wrap = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(48, 24, 48, 0) }
         val title = EditText(this).apply { hint = "Título (Ex: ABAIXE O ANTHY BAN)" }
         val type = Spinner(this).apply {
             adapter = ArrayAdapter(this@MainActivity, android.R.layout.simple_spinner_dropdown_item, 
@@ -96,10 +122,7 @@ class MainActivity : AppCompatActivity() {
         wrap.addView(TextView(this).apply { text = "Descrição:" })
         wrap.addView(description)
 
-        // --- CORREÇÃO AQUI: Criando o ScrollView fora do apply ---
-        val scrollView = ScrollView(this@MainActivity).apply { 
-            addView(wrap) 
-        }
+        val scrollView = ScrollView(this).apply { addView(wrap) }
 
         androidx.appcompat.app.AlertDialog.Builder(this)
             .setTitle("Criar Nova Aba no Menu").setView(scrollView)
