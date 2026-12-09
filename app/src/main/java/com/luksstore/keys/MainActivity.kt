@@ -99,7 +99,7 @@ class MainActivity : AppCompatActivity() {
         watchUpdates()
     }
 
-    // --- GERENCIAMENTO DE ATUALIZAÇÕES ---
+    // --- GERENCIAMENTO DE ATUALIZAÇÕES (OTA) ---
     private fun dialogSendUpdate() {
         val wrap = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(48, 24, 48, 0) }
         val versionInput = EditText(this).apply { hint = "Nova Versão (Ex: 2.0)"; setText("2.0") }
@@ -182,10 +182,13 @@ class MainActivity : AppCompatActivity() {
             adapter = ArrayAdapter(this@MainActivity, android.R.layout.simple_spinner_dropdown_item, 
                 listOf("Download de Arquivo", "Link Externo (Instagram/TikTok)", "Script Sh (Análise)", "Apenas Texto"))
         }
+        
+        // AQUI ESTÃO OS NOVOS ÍCONES SEM EMOJIS
         val icon = Spinner(this).apply {
             adapter = ArrayAdapter(this@MainActivity, android.R.layout.simple_spinner_dropdown_item, 
-                listOf("📥 Download", "📱 Rede Social", "🛠 Suporte", "📄 Texto", "🎬 Vídeo", "🎮 TikTok", "💬 Discord", "📸 Instagram"))
+                listOf("Download", "Suporte", "YouTube", "Instagram", "Discord", "TikTok", "Apenas Texto"))
         }
+        
         val videoUrl = EditText(this).apply { hint = "Link do Vídeo (YouTube) - Opcional" }
         val actionUrl = EditText(this).apply { hint = "Link de Download/Ação (Ex: Drive)" }
         val scriptCode = EditText(this).apply { hint = "Cole o Código Sh aqui (se for Suporte)" }
@@ -211,12 +214,22 @@ class MainActivity : AppCompatActivity() {
             .setTitle("Criar Nova Aba no Menu").setView(scrollView)
             .setPositiveButton("Salvar") { _, _ ->
                 val t = type.selectedItemPosition
+                
+                // Pega o nome do ícone escolhido
+                val iconName = when(icon.selectedItemPosition) {
+                    0 -> "Download"
+                    1 -> "Suporte"
+                    2 -> "YouTube"
+                    3 -> "Instagram"
+                    4 -> "Discord"
+                    5 -> "TikTok"
+                    else -> "Apenas Texto"
+                }
+                
                 val data = mapOf(
                     "title" to title.text.toString(),
                     "type" to when(t) { 0 -> "download"; 1 -> "link"; 2 -> "script"; else -> "text" },
-                    "icon" to when(icon.selectedItemPosition) { 
-                        0 -> "📥"; 1 -> "📱"; 2 -> "🛠"; 3 -> "📄"; 4 -> "🎬"; 5 -> "🎮"; 6 -> "💬"; else -> "📸" 
-                    },
+                    "icon" to iconName,
                     "videoUrl" to videoUrl.text.toString(),
                     "actionUrl" to actionUrl.text.toString(),
                     "scriptCode" to scriptCode.text.toString(),
@@ -233,9 +246,9 @@ class MainActivity : AppCompatActivity() {
             menuList.removeAllViews()
             snap?.documents?.forEach { doc ->
                 val title = doc.getString("title") ?: "Sem Nome"
-                val icon = doc.getString("icon") ?: "📌"
+                val icon = doc.getString("icon") ?: "Apenas Texto"
                 val row = TextView(this).apply {
-                    text = "$icon $title"
+                    text = "$icon - $title"
                     setPadding(24, 24, 24, 24)
                     setTextColor(0xFF2979FF.toInt())
                 }
@@ -357,6 +370,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
-        keyListener?.remove(); btnListener?.remove(); menuListener?.remove(); updateListener?.remove(); super.onDestroy()
+        keyListener?.remove()
+        btnListener?.remove()
+        menuListener?.remove()
+        updateListener?.remove()
+        super.onDestroy()
     }
 }
