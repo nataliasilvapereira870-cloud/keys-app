@@ -52,7 +52,6 @@ class MainActivity : AppCompatActivity() {
         menuList = findViewById(R.id.menuList)
         updateList = findViewById(R.id.updateList)
 
-        // CONFIGURAÇÃO DAS ABAS
         val tabLayout = findViewById<TabLayout>(R.id.tabLayout)
         val tabKeys = findViewById<ScrollView>(R.id.tabKeys)
         val tabScripts = findViewById<ScrollView>(R.id.tabScripts)
@@ -61,28 +60,15 @@ class MainActivity : AppCompatActivity() {
         tabLayout.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
             override fun onTabSelected(tab: TabLayout.Tab?) {
                 when (tab?.position) {
-                    0 -> {
-                        tabKeys.visibility = View.VISIBLE
-                        tabScripts.visibility = View.GONE
-                        tabMenu.visibility = View.GONE
-                    }
-                    1 -> {
-                        tabKeys.visibility = View.GONE
-                        tabScripts.visibility = View.VISIBLE
-                        tabMenu.visibility = View.GONE
-                    }
-                    2 -> {
-                        tabKeys.visibility = View.GONE
-                        tabScripts.visibility = View.GONE
-                        tabMenu.visibility = View.VISIBLE
-                    }
+                    0 -> { tabKeys.visibility = View.VISIBLE; tabScripts.visibility = View.GONE; tabMenu.visibility = View.GONE }
+                    1 -> { tabKeys.visibility = View.GONE; tabScripts.visibility = View.VISIBLE; tabMenu.visibility = View.GONE }
+                    2 -> { tabKeys.visibility = View.GONE; tabScripts.visibility = View.GONE; tabMenu.visibility = View.VISIBLE }
                 }
             }
             override fun onTabUnselected(tab: TabLayout.Tab?) {}
             override fun onTabReselected(tab: TabLayout.Tab?) {}
         })
 
-        // BOTÕES
         findViewById<Button>(R.id.createKey).setOnClickListener { dialogCreateKey() }
         findViewById<Button>(R.id.addButton).setOnClickListener { dialogAddButton() }
         findViewById<Button>(R.id.btnAddMenu).setOnClickListener { dialogAddMenuItem() }
@@ -99,7 +85,6 @@ class MainActivity : AppCompatActivity() {
         watchUpdates()
     }
 
-    // --- GERENCIAMENTO DE ATUALIZAÇÕES (OTA) ---
     private fun dialogSendUpdate() {
         val wrap = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(48, 24, 48, 0) }
         val versionInput = EditText(this).apply { hint = "Nova Versão (Ex: 2.0)"; setText("2.0") }
@@ -112,16 +97,11 @@ class MainActivity : AppCompatActivity() {
         wrap.addView(urlInput)
         wrap.addView(forceUpdate)
 
-        androidx.appcompat.app.AlertDialog.Builder(this)
-            .setTitle("Enviar Atualização")
-            .setView(wrap)
+        androidx.appcompat.app.AlertDialog.Builder(this).setTitle("Enviar Atualização").setView(wrap)
             .setPositiveButton("Enviar") { _, _ ->
-                val v = versionInput.text.toString()
-                val u = urlInput.text.toString()
+                val v = versionInput.text.toString(); val u = urlInput.text.toString()
                 if (v.isNotEmpty() && u.isNotEmpty()) {
-                    db.collection("updates").document(v).set(mapOf(
-                        "version" to v, "url" to u, "force" to forceUpdate.isChecked, "date" to System.currentTimeMillis()
-                    ))
+                    db.collection("updates").document(v).set(mapOf("version" to v, "url" to u, "force" to forceUpdate.isChecked, "date" to System.currentTimeMillis()))
                     Toast.makeText(this, "Atualização $v publicada!", Toast.LENGTH_SHORT).show()
                 }
             }.setNegativeButton("Cancelar", null).show()
@@ -132,100 +112,60 @@ class MainActivity : AppCompatActivity() {
             updateList.removeAllViews()
             snap?.documents?.sortedByDescending { it.getLong("date") ?: 0L }?.forEach { doc ->
                 val v = doc.getString("version") ?: "1.0"
-                val row = TextView(this).apply {
-                    text = "🚀 Versão $v (Toque para excluir)"
-                    setPadding(24, 24, 24, 24)
-                    setTextColor(0xFFFF9800.toInt())
-                }
+                val row = TextView(this).apply { text = "🚀 Versão $v (Toque para excluir)"; setPadding(24, 24, 24, 24); setTextColor(0xFFFF9800.toInt()) }
                 row.setOnClickListener {
                     androidx.appcompat.app.AlertDialog.Builder(this).setTitle("Excluir Atualização").setMessage("Apagar versão $v?")
-                        .setPositiveButton("Sim") { _, _ -> doc.reference.delete() }
-                        .setNegativeButton("Não", null).show()
+                        .setPositiveButton("Sim") { _, _ -> doc.reference.delete() }.setNegativeButton("Não", null).show()
                 }
                 updateList.addView(row)
             }
         }
     }
 
-    // --- GERENCIAMENTO DE NOTIFICAÇÕES ---
     private fun dialogSendNotification() {
         val wrap = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(48, 24, 48, 0) }
         val msgInput = EditText(this).apply { hint = "Mensagem (Ex: Promoção!)" }
         val linkInput = EditText(this).apply { hint = "Link (Instagram, Discord, etc) - Opcional" }
-
         wrap.addView(msgInput)
         wrap.addView(TextView(this).apply { text = "Link ao clicar (Opcional):"; setTextColor(android.graphics.Color.WHITE) })
         wrap.addView(linkInput)
 
-        androidx.appcompat.app.AlertDialog.Builder(this)
-            .setTitle("Nova Notificação").setView(wrap)
+        androidx.appcompat.app.AlertDialog.Builder(this).setTitle("Nova Notificação").setView(wrap)
             .setPositiveButton("Enviar") { _, _ ->
-                val msg = msgInput.text.toString()
-                val link = linkInput.text.toString()
+                val msg = msgInput.text.toString(); val link = linkInput.text.toString()
                 if (msg.isNotEmpty()) {
-                    db.collection("config").document("notification")
-                        .set(mapOf("active" to true, "message" to msg, "link" to link))
+                    db.collection("config").document("notification").set(mapOf("active" to true, "message" to msg, "link" to link))
                     Toast.makeText(this, "Notificação enviada!", Toast.LENGTH_SHORT).show()
                 }
             }
-            .setNeutralButton("Desativar Banner") { _, _ ->
-                db.collection("config").document("notification").set(mapOf("active" to false, "message" to "", "link" to ""))
-            }
+            .setNeutralButton("Desativar Banner") { _, _ -> db.collection("config").document("notification").set(mapOf("active" to false, "message" to "", "link" to "")) }
             .setNegativeButton("Cancelar", null).show()
     }
 
-    // --- MENU LATERAL E DOWNLOADS ---
     private fun dialogAddMenuItem() {
         val wrap = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(48, 24, 48, 0) }
         val title = EditText(this).apply { hint = "Título (Ex: ABAIXE O ANTHY BAN)" }
-        val type = Spinner(this).apply {
-            adapter = ArrayAdapter(this@MainActivity, android.R.layout.simple_spinner_dropdown_item, 
-                listOf("Download de Arquivo", "Link Externo (Instagram/TikTok)", "Script Sh (Análise)", "Apenas Texto"))
-        }
-        
-        // AQUI ESTÃO OS NOVOS ÍCONES SEM EMOJIS
-        val icon = Spinner(this).apply {
-            adapter = ArrayAdapter(this@MainActivity, android.R.layout.simple_spinner_dropdown_item, 
-                listOf("Download", "Suporte", "YouTube", "Instagram", "Discord", "TikTok", "Apenas Texto"))
-        }
-        
+        val type = Spinner(this).apply { adapter = ArrayAdapter(this@MainActivity, android.R.layout.simple_spinner_dropdown_item, listOf("Download de Arquivo", "Link Externo (Instagram/TikTok)", "Script Sh (Análise)", "Apenas Texto")) }
+        val icon = Spinner(this).apply { adapter = ArrayAdapter(this@MainActivity, android.R.layout.simple_spinner_dropdown_item, listOf("Download", "Suporte", "YouTube", "Instagram", "Discord", "TikTok", "Apenas Texto")) }
         val videoUrl = EditText(this).apply { hint = "Link do Vídeo (YouTube) - Opcional" }
         val actionUrl = EditText(this).apply { hint = "Link de Download/Ação (Ex: Drive)" }
         val scriptCode = EditText(this).apply { hint = "Cole o Código Sh aqui (se for Suporte)" }
         val description = EditText(this).apply { hint = "Descrição abaixo do vídeo" }
 
         wrap.addView(title)
-        wrap.addView(TextView(this).apply { text = "Tipo de Ação:" })
-        wrap.addView(type)
-        wrap.addView(TextView(this).apply { text = "Ícone visual:" })
-        wrap.addView(icon)
-        wrap.addView(TextView(this).apply { text = "Link do Vídeo (YouTube):" })
-        wrap.addView(videoUrl)
-        wrap.addView(TextView(this).apply { text = "Link de Download/Ação:" })
-        wrap.addView(actionUrl)
-        wrap.addView(TextView(this).apply { text = "Código Sh:" })
-        wrap.addView(scriptCode)
-        wrap.addView(TextView(this).apply { text = "Descrição:" })
-        wrap.addView(description)
+        wrap.addView(TextView(this).apply { text = "Tipo de Ação:" }); wrap.addView(type)
+        wrap.addView(TextView(this).apply { text = "Ícone visual:" }); wrap.addView(icon)
+        wrap.addView(TextView(this).apply { text = "Link do Vídeo (YouTube):" }); wrap.addView(videoUrl)
+        wrap.addView(TextView(this).apply { text = "Link de Download/Ação:" }); wrap.addView(actionUrl)
+        wrap.addView(TextView(this).apply { text = "Código Sh:" }); wrap.addView(scriptCode)
+        wrap.addView(TextView(this).apply { text = "Descrição:" }); wrap.addView(description)
 
         val scrollView = ScrollView(this).apply { addView(wrap) }
 
-        androidx.appcompat.app.AlertDialog.Builder(this)
-            .setTitle("Criar Nova Aba no Menu").setView(scrollView)
+        androidx.appcompat.app.AlertDialog.Builder(this).setTitle("Criar Nova Aba no Menu").setView(scrollView)
             .setPositiveButton("Salvar") { _, _ ->
                 val t = type.selectedItemPosition
-                
-                // Pega o nome do ícone escolhido
-                val iconName = when(icon.selectedItemPosition) {
-                    0 -> "Download"
-                    1 -> "Suporte"
-                    2 -> "YouTube"
-                    3 -> "Instagram"
-                    4 -> "Discord"
-                    5 -> "TikTok"
-                    else -> "Apenas Texto"
-                }
-                
+                val iconName = when(icon.selectedItemPosition) { 0 -> "Download"; 1 -> "Suporte"; 2 -> "YouTube"; 3 -> "Instagram"; 4 -> "Discord"; 5 -> "TikTok"; else -> "Apenas Texto" }
                 val data = mapOf(
                     "title" to title.text.toString(),
                     "type" to when(t) { 0 -> "download"; 1 -> "link"; 2 -> "script"; else -> "text" },
@@ -237,8 +177,7 @@ class MainActivity : AppCompatActivity() {
                 )
                 db.collection("menu_items").add(data)
                 Toast.makeText(this, "Aba criada com sucesso!", Toast.LENGTH_SHORT).show()
-            }
-            .setNegativeButton("Cancelar", null).show()
+            }.setNegativeButton("Cancelar", null).show()
     }
 
     private fun watchMenu() {
@@ -247,33 +186,32 @@ class MainActivity : AppCompatActivity() {
             snap?.documents?.forEach { doc ->
                 val title = doc.getString("title") ?: "Sem Nome"
                 val icon = doc.getString("icon") ?: "Apenas Texto"
-                val row = TextView(this).apply {
-                    text = "$icon - $title"
-                    setPadding(24, 24, 24, 24)
-                    setTextColor(0xFF2979FF.toInt())
-                }
+                val row = TextView(this).apply { text = "$icon - $title"; setPadding(24, 24, 24, 24); setTextColor(0xFF2979FF.toInt()) }
                 row.setOnClickListener {
                     androidx.appcompat.app.AlertDialog.Builder(this).setTitle("Excluir").setMessage("Apagar $title?")
-                        .setPositiveButton("Sim") { _, _ -> doc.reference.delete() }
-                        .setNegativeButton("Não", null).show()
+                        .setPositiveButton("Sim") { _, _ -> doc.reference.delete() }.setNegativeButton("Não", null).show()
                 }
                 menuList.addView(row)
             }
         }
     }
 
-    // --- GERENCIAMENTO DE KEYS E SCRIPTS ---
     private fun dialogCreateKey() {
         val wrap = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(48, 24, 48, 0) }
         val h = EditText(this).apply { hint = "Horas"; inputType = android.text.InputType.TYPE_CLASS_NUMBER }
         val m = EditText(this).apply { hint = "Minutos"; inputType = android.text.InputType.TYPE_CLASS_NUMBER }
         val deviceLimit = EditText(this).apply { hint = "Limite de Dispositivos (1 a 4)"; inputType = android.text.InputType.TYPE_CLASS_NUMBER; setText("1") }
+        
+        // CHECKBOX PARA PERMITIR PRINT
+        val allowPrint = CheckBox(this).apply { text = "Permitir Print (Divulgação)"; setTextColor(android.graphics.Color.WHITE); isChecked = false }
+
         val preset = Spinner(this)
         preset.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, listOf("Personalizado", "1 hora", "8 horas", "1 dia", "1 semana", "30 dias"))
         
-        wrap.addView(TextView(this).apply { text = "Preset de duração" }); wrap.addView(preset)
-        wrap.addView(TextView(this).apply { text = "Horas / Minutos" }); wrap.addView(h); wrap.addView(m)
-        wrap.addView(TextView(this).apply { text = "Limite de Aparelhos (Padrão 1)" }); wrap.addView(deviceLimit)
+        wrap.addView(TextView(this).apply { text = "Preset de duração"; setTextColor(android.graphics.Color.WHITE) }); wrap.addView(preset)
+        wrap.addView(TextView(this).apply { text = "Horas / Minutos"; setTextColor(android.graphics.Color.WHITE) }); wrap.addView(h); wrap.addView(m)
+        wrap.addView(TextView(this).apply { text = "Limite de Aparelhos (Padrão 1)"; setTextColor(android.graphics.Color.WHITE) }); wrap.addView(deviceLimit)
+        wrap.addView(allowPrint)
         
         preset.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onNothingSelected(p: AdapterView<*>?) {}
@@ -290,12 +228,14 @@ class MainActivity : AppCompatActivity() {
                 val limit = deviceLimit.text.toString().toIntOrNull() ?: 1
                 val code = "LUKS-" + UUID.randomUUID().toString().take(4).uppercase() + "-" + UUID.randomUUID().toString().take(4).uppercase()
                 val now = System.currentTimeMillis()
-                db.collection("keys").document(code).set(KeyEntry(code, ms, now, 0L, 0L, emptyList(), limit, false, false))
-                    .addOnSuccessListener {
-                        val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                        clipboard.setPrimaryClip(ClipData.newPlainText("Key Gerada", code))
-                        androidx.appcompat.app.AlertDialog.Builder(this).setTitle("Key Copiada! ✅").setMessage("$code\n\nLimite: $limit aparelho(s)").setPositiveButton("OK", null).show()
-                    }
+                
+                db.collection("keys").document(code).set(
+                    KeyEntry(code, ms, now, 0L, 0L, emptyList(), limit, false, false, allowPrint.isChecked)
+                ).addOnSuccessListener {
+                    val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                    clipboard.setPrimaryClip(ClipData.newPlainText("Key Gerada", code))
+                    androidx.appcompat.app.AlertDialog.Builder(this).setTitle("Key Copiada! ✅").setMessage("$code\n\nLimite: $limit disp.\nDivulgação: ${allowPrint.isChecked}").setPositiveButton("OK", null).show()
+                }
             }.setNegativeButton("Cancelar", null).show()
     }
 
@@ -310,8 +250,9 @@ class MainActivity : AppCompatActivity() {
                     k.activatedAt > 0L -> "EM USO • ${k.deviceIds.size}/${k.maxDevices} disp."
                     else -> "LIVRE (Não ativada)"
                 }
+                val divulg = if (k.allowScreenshots) "[DIVULGAÇÃO]" else ""
                 val row = TextView(this).apply {
-                    text = "${k.code}\n$estado\n(Segure para copiar)"
+                    text = "${k.code} $divulg\n$estado\n(Segure para copiar)"
                     setTextColor(when { k.revoked -> 0xFFFF1744.toInt(); k.activatedAt > 0L -> 0xFF00E676.toInt(); else -> 0xFFA020F0.toInt() })
                     setPadding(24, 24, 24, 24)
                 }
@@ -354,11 +295,7 @@ class MainActivity : AppCompatActivity() {
             btnList.removeAllViews()
             snap?.documents?.forEach { doc ->
                 val b = doc.toObject(AppButton::class.java) ?: return@forEach
-                val row = TextView(this).apply {
-                    text = "▣ ${b.label}"
-                    setTextColor(android.graphics.Color.parseColor(b.color))
-                    setPadding(24, 24, 24, 24)
-                }
+                val row = TextView(this).apply { text = "▣ ${b.label}"; setTextColor(android.graphics.Color.parseColor(b.color)); setPadding(24, 24, 24, 24) }
                 row.setOnClickListener {
                     androidx.appcompat.app.AlertDialog.Builder(this).setTitle(b.label).setMessage(b.script)
                         .setPositiveButton("Excluir") { _, _ -> db.collection("buttons").document(b.id).delete() }
@@ -370,10 +307,6 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
-        keyListener?.remove()
-        btnListener?.remove()
-        menuListener?.remove()
-        updateListener?.remove()
-        super.onDestroy()
+        keyListener?.remove(); btnListener?.remove(); menuListener?.remove(); updateListener?.remove(); super.onDestroy()
     }
 }
