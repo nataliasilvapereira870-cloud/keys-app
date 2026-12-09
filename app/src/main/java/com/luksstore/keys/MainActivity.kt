@@ -84,6 +84,7 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.addButton).setOnClickListener { dialogAddButton() }
         findViewById<Button>(R.id.btnAddMenu).setOnClickListener { dialogAddMenuItem() }
         findViewById<Button>(R.id.btnSendNotification).setOnClickListener { dialogSendNotification() }
+        findViewById<Button>(R.id.btnSendUpdate).setOnClickListener { dialogSendUpdate() }
         
         findViewById<Switch>(R.id.onlineSwitch).setOnClickListener { v ->
             db.collection("config").document("app").set(mapOf("online" to (v as Switch).isChecked))
@@ -92,6 +93,49 @@ class MainActivity : AppCompatActivity() {
         watchKeys()
         watchButtons()
         watchMenu()
+    }
+
+    private fun dialogSendUpdate() {
+        val wrap = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(48, 24, 48, 0) }
+        
+        val versionInput = EditText(this).apply { 
+            hint = "Nova Versão (Ex: 2.0)"; 
+            setText("2.0") 
+        }
+        val urlInput = EditText(this).apply { 
+            hint = "Link direto do APK (Pomf/GitHub)" 
+        }
+        val forceUpdate = CheckBox(this).apply { 
+            text = "Forçar Atualização (Cliente não pode fechar)"; 
+            setTextColor(android.graphics.Color.WHITE) 
+        }
+
+        wrap.addView(TextView(this).apply { text = "Versão do App:"; setTextColor(android.graphics.Color.WHITE) })
+        wrap.addView(versionInput)
+        wrap.addView(TextView(this).apply { text = "Link do APK (.apk):"; setTextColor(android.graphics.Color.WHITE) })
+        wrap.addView(urlInput)
+        wrap.addView(forceUpdate)
+
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle("Enviar Atualização")
+            .setView(wrap)
+            .setPositiveButton("Enviar") { _, _ ->
+                val v = versionInput.text.toString()
+                val u = urlInput.text.toString()
+                if (v.isNotEmpty() && u.isNotEmpty()) {
+                    val data = mapOf(
+                        "version" to v,
+                        "url" to u,
+                        "force" to forceUpdate.isChecked
+                    )
+                    db.collection("config").document("update").set(data)
+                    Toast.makeText(this, "Atualização enviada! Clientes antigos receberão o aviso.", Toast.LENGTH_LONG).show()
+                } else {
+                    Toast.makeText(this, "Preencha todos os campos.", Toast.LENGTH_SHORT).show()
+                }
+            }
+            .setNegativeButton("Cancelar", null)
+            .show()
     }
 
     private fun dialogSendNotification() {
