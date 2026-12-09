@@ -9,6 +9,7 @@ import android.view.View
 import android.widget.*
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import com.google.android.material.tabs.TabLayout
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
@@ -48,11 +49,40 @@ class MainActivity : AppCompatActivity() {
         btnList = findViewById(R.id.btnList)
         menuList = findViewById(R.id.menuList)
 
+        // CONFIGURAÇÃO DAS ABAS
+        val tabLayout = findViewById<TabLayout>(R.id.tabLayout)
+        val tabKeys = findViewById<ScrollView>(R.id.tabKeys)
+        val tabScripts = findViewById<ScrollView>(R.id.tabScripts)
+        val tabMenu = findViewById<ScrollView>(R.id.tabMenu)
+
+        tabLayout.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
+            override fun onTabSelected(tab: TabLayout.Tab?) {
+                when (tab?.position) {
+                    0 -> {
+                        tabKeys.visibility = View.VISIBLE
+                        tabScripts.visibility = View.GONE
+                        tabMenu.visibility = View.GONE
+                    }
+                    1 -> {
+                        tabKeys.visibility = View.GONE
+                        tabScripts.visibility = View.VISIBLE
+                        tabMenu.visibility = View.GONE
+                    }
+                    2 -> {
+                        tabKeys.visibility = View.GONE
+                        tabScripts.visibility = View.GONE
+                        tabMenu.visibility = View.VISIBLE
+                    }
+                }
+            }
+            override fun onTabUnselected(tab: TabLayout.Tab?) {}
+            override fun onTabReselected(tab: TabLayout.Tab?) {}
+        })
+
+        // BOTÕES
         findViewById<Button>(R.id.createKey).setOnClickListener { dialogCreateKey() }
         findViewById<Button>(R.id.addButton).setOnClickListener { dialogAddButton() }
         findViewById<Button>(R.id.btnAddMenu).setOnClickListener { dialogAddMenuItem() }
-        
-        // NOVO BOTÃO DE NOTIFICAÇÃO
         findViewById<Button>(R.id.btnSendNotification).setOnClickListener { dialogSendNotification() }
         
         findViewById<Switch>(R.id.onlineSwitch).setOnClickListener { v ->
