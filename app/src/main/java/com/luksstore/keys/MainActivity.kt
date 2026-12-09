@@ -62,12 +62,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun dialogAddMenuItem() {
-        val wrap = LinearLayout(this).apply { 
+        // --- CORREÇÃO AQUI: O Context correto é this@MainActivity ---
+        val wrap = LinearLayout(this@MainActivity).apply { 
             orientation = LinearLayout.VERTICAL; 
             setPadding(48, 24, 48, 0) 
-            // Colocamos dentro de um ScrollView para não quebrar em telas pequenas
-            val scroll = ScrollView(this)
-            scroll.addView(this)
         }
         
         val title = EditText(this).apply { hint = "Título (Ex: ABAIXE O ANTHY BAN)" }
@@ -98,7 +96,10 @@ class MainActivity : AppCompatActivity() {
         wrap.addView(TextView(this).apply { text = "Descrição:" })
         wrap.addView(description)
 
-        val scrollView = ScrollView(this).apply { addView(wrap) }
+        // --- CORREÇÃO AQUI: Criando o ScrollView fora do apply ---
+        val scrollView = ScrollView(this@MainActivity).apply { 
+            addView(wrap) 
+        }
 
         androidx.appcompat.app.AlertDialog.Builder(this)
             .setTitle("Criar Nova Aba no Menu").setView(scrollView)
