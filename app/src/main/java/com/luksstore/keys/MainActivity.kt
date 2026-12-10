@@ -50,7 +50,7 @@ class MainActivity : AppCompatActivity() {
         // LOGIN E AUTO-LOGIN DO ADMIN
         // =====================================================================
         val emailAdmin = "storeluks2@gmail.com"
-        val senhaAdmin = "COLOQUE_SUA_SENHA_AQUI" // <-- COLOQUE A SENHA QUE VOCÊ REDEFINIU NO FIREBASE
+        val senhaAdmin = "LUKSVIP123" // <-- COLOQUE A SENHA QUE VOCÊ REDEFINIU NO FIREBASE
 
         val currentUser = FirebaseAuth.getInstance().currentUser
         
