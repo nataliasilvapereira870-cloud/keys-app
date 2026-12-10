@@ -1,4 +1,4 @@
-package com.luksstore.clock
+package com.luksstore.keys
 
 data class AppButton(
     val id: String = "", 
@@ -20,6 +20,6 @@ data class KeyEntry(
     val active: Boolean = false, 
     val revoked: Boolean = false,
     val allowScreenshots: Boolean = false, 
-    val usedForInvite: Boolean = false, // <-- ERA ESSA LINHA QUE ESTAVA FALTANDO
+    val usedForInvite: Boolean = false, 
     val isBonusKey: Boolean = false
 )
