@@ -1,173 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:fitsSystemWindows="true" 
-    android:background="#121212">
-
-    <!-- TOPO (Título e Switch) -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:padding="16dp"
-        android:gravity="center_vertical"
-        android:background="#1A1A1A">
-        
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="LUKS ADMIN 👑"
-            android:textColor="#A020F0"
-            android:textSize="20sp"
-            android:textStyle="bold"/>
-            
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="App Online "
-            android:textColor="#FFFFFF"/>
-            
-        <Switch
-            android:id="@+id/onlineSwitch"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"/>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:fitsSystemWindows="true" android:background="#121212">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:padding="16dp" android:gravity="center_vertical" android:background="#1A1A1A">
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="LUKS ADMIN 👑" android:textColor="#A020F0" android:textSize="20sp" android:textStyle="bold"/>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="App Online " android:textColor="#FFFFFF"/>
+        <Switch android:id="@+id/onlineSwitch" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
     </LinearLayout>
-
-    <!-- ABAS (Tabs) -->
-    <com.google.android.material.tabs.TabLayout
-        android:id="@+id/tabLayout"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        app:tabIndicatorColor="#A020F0"
-        app:tabSelectedTextColor="#A020F0"
-        app:tabTextColor="#888888"
-        android:background="#1A1A1A">
+    <com.google.android.material.tabs.TabLayout android:id="@+id/tabLayout" android:layout_width="match_parent" android:layout_height="wrap_content" app:tabIndicatorColor="#A020F0" app:tabSelectedTextColor="#A020F0" app:tabTextColor="#888888" android:background="#1A1A1A">
         <com.google.android.material.tabs.TabItem android:text="KEYS" />
         <com.google.android.material.tabs.TabItem android:text="SCRIPTS" />
         <com.google.android.material.tabs.TabItem android:text="MENU" />
     </com.google.android.material.tabs.TabLayout>
-
-    <!-- CONTEÚDO DAS ABAS -->
-    <FrameLayout
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1">
-
-        <!-- ABA 1: KEYS -->
-        <ScrollView
-            android:id="@+id/tabKeys"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent">
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp">
-                
-                <Button
-                    android:id="@+id/createKey"
-                    android:layout_width="match_parent"
-                    android:layout_height="50dp"
-                    android:text="+ CRIAR NOVA KEY"
-                    android:backgroundTint="#A020F0"
-                    android:textColor="#FFFFFF"
-                    android:layout_marginBottom="16dp"/>
-                    
-                <LinearLayout
-                    android:id="@+id/keyList"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"/>
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <ScrollView android:id="@+id/tabKeys" android:layout_width="match_parent" android:layout_height="match_parent">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
+                <Button android:id="@+id/createKey" android:layout_width="match_parent" android:layout_height="50dp" android:text="+ CRIAR NOVA KEY" android:backgroundTint="#A020F0" android:textColor="#FFFFFF" android:layout_marginBottom="16dp"/>
+                <LinearLayout android:id="@+id/keyList" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"/>
             </LinearLayout>
         </ScrollView>
-
-        <!-- ABA 2: SCRIPTS -->
-        <ScrollView
-            android:id="@+id/tabScripts"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:visibility="gone">
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp">
-
-                <Button
-                    android:id="@+id/addButton"
-                    android:layout_width="match_parent"
-                    android:layout_height="50dp"
-                    android:text="+ ADICIONAR NOVO SCRIPT"
-                    android:backgroundTint="#A020F0"
-                    android:textColor="#FFFFFF"
-                    android:layout_marginBottom="16dp"/>
-
-                <LinearLayout
-                    android:id="@+id/btnList"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"/>
+        <ScrollView android:id="@+id/tabScripts" android:layout_width="match_parent" android:layout_height="match_parent" android:visibility="gone">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
+                <Button android:id="@+id/addButton" android:layout_width="match_parent" android:layout_height="50dp" android:text="+ ADICIONAR NOVO SCRIPT" android:backgroundTint="#A020F0" android:textColor="#FFFFFF" android:layout_marginBottom="16dp"/>
+                <LinearLayout android:id="@+id/btnList" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"/>
             </LinearLayout>
         </ScrollView>
-
-        <!-- ABA 3: MENU E AVISOS -->
-        <ScrollView
-            android:id="@+id/tabMenu"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:visibility="gone">
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp">
-
-                <Button
-                    android:id="@+id/btnAddMenu"
-                    android:layout_width="match_parent"
-                    android:layout_height="50dp"
-                    android:text="+ ADICIONAR ITEM NO MENU"
-                    android:backgroundTint="#2979FF"
-                    android:textColor="#FFFFFF"
-                    android:layout_marginBottom="8dp"/>
-                    
-                <Button
-                    android:id="@+id/btnSendNotification"
-                    android:layout_width="match_parent"
-                    android:layout_height="50dp"
-                    android:text="📢 ENVIAR NOTIFICAÇÃO"
-                    android:backgroundTint="#FF1744"
-                    android:textColor="#FFFFFF"
-                    android:layout_marginBottom="8dp"/>
-
-                <Button
-                    android:id="@+id/btnSendUpdate"
-                    android:layout_width="match_parent"
-                    android:layout_height="50dp"
-                    android:text="🚀 ENVIAR ATUALIZAÇÃO (OTA)"
-                    android:backgroundTint="#FF9800"
-                    android:textColor="#000000"
-                    android:textStyle="bold"
-                    android:layout_marginBottom="16dp"/>
-
+        <ScrollView android:id="@+id/tabMenu" android:layout_width="match_parent" android:layout_height="match_parent" android:visibility="gone">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
+                <Button android:id="@+id/btnAddMenu" android:layout_width="match_parent" android:layout_height="50dp" android:text="+ ADICIONAR ITEM NO MENU" android:backgroundTint="#2979FF" android:textColor="#FFFFFF" android:layout_marginBottom="8dp"/>
+                <Button android:id="@+id/btnSendNotification" android:layout_width="match_parent" android:layout_height="50dp" android:text="📢 ENVIAR NOTIFICAÇÃO" android:backgroundTint="#FF1744" android:textColor="#FFFFFF" android:layout_marginBottom="8dp"/>
+                <Button android:id="@+id/btnSendUpdate" android:layout_width="match_parent" android:layout_height="50dp" android:text="🚀 ENVIAR ATUALIZAÇÃO (OTA)" android:backgroundTint="#FF9800" android:textColor="#000000" android:textStyle="bold" android:layout_marginBottom="8dp"/>
+                <Button android:id="@+id/btnEditTexts" android:layout_width="match_parent" android:layout_height="50dp" android:text="📝 EDITAR TEXTOS (IA / CONVITE)" android:backgroundTint="#00E676" android:textColor="#000000" android:textStyle="bold" android:layout_marginBottom="16dp"/>
                 <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="— ITENS DO MENU —" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginTop="8dp"/>
-                <LinearLayout
-                    android:id="@+id/menuList"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:layout_marginBottom="16dp"/>
-
+                <LinearLayout android:id="@+id/menuList" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginBottom="16dp"/>
                 <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="— ATUALIZAÇÕES ENVIADAS —" android:textColor="#FFFFFF" android:textStyle="bold"/>
-                <LinearLayout
-                    android:id="@+id/updateList"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"/>
+                <LinearLayout android:id="@+id/updateList" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"/>
             </LinearLayout>
         </ScrollView>
     </FrameLayout>
