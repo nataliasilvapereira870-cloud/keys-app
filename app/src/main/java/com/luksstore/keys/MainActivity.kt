@@ -47,20 +47,33 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
 
         // =====================================================================
-        // LOGIN SEGURO DO ADMIN (COLOQUE SEU EMAIL E SENHA AQUI)
+        // LOGIN E AUTO-LOGIN DO ADMIN
         // =====================================================================
-        val emailAdmin = "admin@luks.com" // <-- TROQUE PELO SEU EMAIL
-        val senhaAdmin = "LuksAdmin2025!"  // <-- TROQUE PELA SUA SENHA
+        val emailAdmin = "storeluks2@gmail.com"
+        val senhaAdmin = "COLOQUE_SUA_SENHA_AQUI" // <-- COLOQUE A SENHA QUE VOCÊ REDEFINIU NO FIREBASE
 
-        FirebaseAuth.getInstance().signInWithEmailAndPassword(emailAdmin, senhaAdmin)
-            .addOnCompleteListener { task ->
-                if (task.isSuccessful) {
-                    Toast.makeText(this, "Acesso Admin Concedido 👑", Toast.LENGTH_SHORT).show()
-                    iniciarPainel()
-                } else {
-                    Toast.makeText(this, "ERRO DE ACESSO: ${task.exception?.message}", Toast.LENGTH_LONG).show()
+        val currentUser = FirebaseAuth.getInstance().currentUser
+        
+        if (currentUser != null) {
+            // Se já estiver logado (fechou e abriu o app), entra direto no painel
+            iniciarPainel()
+        } else {
+            // Se for a primeira vez (ou após desinstalar), faz o login silencioso
+            FirebaseAuth.getInstance().signInWithEmailAndPassword(emailAdmin, senhaAdmin)
+                .addOnCompleteListener { task ->
+                    if (task.isSuccessful) {
+                        Toast.makeText(this, "Acesso Admin Concedido 👑", Toast.LENGTH_SHORT).show()
+                        iniciarPainel()
+                    } else {
+                        // Mostra erro na tela se a senha estiver errada
+                        android.app.AlertDialog.Builder(this)
+                            .setTitle("Erro de Acesso")
+                            .setMessage("Verifique a senha do Admin. Erro: ${task.exception?.message}")
+                            .setPositiveButton("OK") { _, _ -> finish() }
+                            .show()
+                    }
                 }
-            }
+        }
     }
 
     private fun iniciarPainel() {
@@ -200,7 +213,6 @@ class MainActivity : AppCompatActivity() {
                 listOf("Download de Arquivo", "Link Externo (Instagram/TikTok)", "Script Sh (Análise)", "Apenas Texto"))
         }
         
-        // AQUI ESTÃO OS NOVOS ÍCONES SEM EMOJIS
         val icon = Spinner(this).apply {
             adapter = ArrayAdapter(this@MainActivity, android.R.layout.simple_spinner_dropdown_item, 
                 listOf("Download", "Suporte", "YouTube", "Instagram", "Discord", "TikTok", "Apenas Texto"))
@@ -231,8 +243,6 @@ class MainActivity : AppCompatActivity() {
             .setTitle("Criar Nova Aba no Menu").setView(scrollView)
             .setPositiveButton("Salvar") { _, _ ->
                 val t = type.selectedItemPosition
-                
-                // Pega o nome do ícone escolhido
                 val iconName = when(icon.selectedItemPosition) {
                     0 -> "Download"
                     1 -> "Suporte"
@@ -286,7 +296,6 @@ class MainActivity : AppCompatActivity() {
         val m = EditText(this).apply { hint = "Minutos"; inputType = android.text.InputType.TYPE_CLASS_NUMBER }
         val deviceLimit = EditText(this).apply { hint = "Limite de Dispositivos (1 a 4)"; inputType = android.text.InputType.TYPE_CLASS_NUMBER; setText("1") }
         
-        // CHECKBOX PARA PERMITIR PRINT
         val allowPrint = CheckBox(this).apply { text = "Permitir Print (Divulgação)"; setTextColor(android.graphics.Color.WHITE); isChecked = false }
 
         val preset = Spinner(this)
@@ -311,13 +320,11 @@ class MainActivity : AppCompatActivity() {
                 if (ms <= 0) { Toast.makeText(this, "Duração inválida", Toast.LENGTH_SHORT).show(); return@setPositiveButton }
                 val limit = deviceLimit.text.toString().toIntOrNull() ?: 1
                 
-                // --- GERAÇÃO DA KEY ESTILO LICENÇA VIP ---
                 val chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
                 val random = java.util.Random()
                 val block1 = (1..4).map { chars[random.nextInt(chars.length)] }.joinToString("")
                 val block2 = (1..4).map { chars[random.nextInt(chars.length)] }.joinToString("")
                 val code = "LUKS-VIP-$block1-$block2"
-                // ------------------------------------------
                 
                 val now = System.currentTimeMillis()
                 
