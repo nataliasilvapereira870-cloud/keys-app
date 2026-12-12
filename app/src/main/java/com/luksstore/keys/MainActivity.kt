@@ -47,23 +47,18 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
 
         val emailAdmin = "storeluks2@gmail.com"
-        val senhaAdmin = "LuksAdmin2025!"
+        val senhaAdmin = "LuksAdmin2025!" // <--- SUA SENHA AQUI
 
-        // FORÇA O LOGIN (Limpa qualquer cache antigo de outro usuário)
-        FirebaseAuth.getInstance().signOut()
-        
+        FirebaseAuth.getInstance().signOut() // Limpa cache de login antigo
         FirebaseAuth.getInstance().signInWithEmailAndPassword(emailAdmin, senhaAdmin)
             .addOnCompleteListener { task ->
                 if (task.isSuccessful) {
-                    Toast.makeText(this, "Login Concedido 👑", Toast.LENGTH_SHORT).show()
                     iniciarPainel()
                 } else {
-                    // Se der erro, mostra EXATAMENTE o que o Firebase falou
                     android.app.AlertDialog.Builder(this)
-                        .setTitle("Erro de Acesso Crítico")
-                        .setMessage("Não foi possível logar.\n\nVerifique se a senha é exatamente 'LuksAdmin2025!' no Firebase.\n\nDetalhe do erro: ${task.exception?.message}")
-                        .setCancelable(false)
-                        .setPositiveButton("Fechar App") { _, _ -> finish() }
+                        .setTitle("Erro de Acesso")
+                        .setMessage("Verifique a senha. Erro: ${task.exception?.message}")
+                        .setPositiveButton("OK") { _, _ -> finish() }
                         .show()
                 }
             }
@@ -118,10 +113,18 @@ class MainActivity : AppCompatActivity() {
             val iaInvite = EditText(this).apply { hint = "Texto da IA sobre Convite"; setText(doc.getString("ia_invite") ?: "O Programa de Convites é a nossa forma de te recompensar!\n\n1. Copie seu código único.\n2. Envie para um amigo.\n3. Quando ele comprar e usar, você ganha 1 dia grátis!") }
             val iaDiscord = EditText(this).apply { hint = "Mensagem final da IA"; setText(doc.getString("ia_discord") ?: "Entre no nosso Discord para suporte humano e novidades!") }
             
+            // CAMPO DO TERMO DE SERVIÇO
+            val tosText = EditText(this).apply { 
+                hint = "Termo de Serviço (O que o cliente aceita)"; 
+                setText(doc.getString("tos_content") ?: "Ao baixar qualquer arquivo, você concorda que:\n\n1. O uso é de sua inteira responsabilidade.\n2. Não nos responsabilizamos por banimentos.\n3. O arquivo é para fins de teste e entretenimento.");
+                minLines = 4; gravity = android.view.Gravity.TOP
+            }
+            
             wrap.addView(TextView(this).apply { text = "Texto de Compartilhar:"; setTextColor(android.graphics.Color.WHITE) }); wrap.addView(shareText)
             wrap.addView(TextView(this).apply { text = "IA - Boas Vindas:"; setTextColor(android.graphics.Color.WHITE) }); wrap.addView(iaWelcome)
             wrap.addView(TextView(this).apply { text = "IA - Explicação Convite:"; setTextColor(android.graphics.Color.WHITE) }); wrap.addView(iaInvite)
             wrap.addView(TextView(this).apply { text = "IA - Mensagem Discord:"; setTextColor(android.graphics.Color.WHITE) }); wrap.addView(iaDiscord)
+            wrap.addView(TextView(this).apply { text = "Termo de Serviço (Downloads):"; setTextColor(android.graphics.Color.WHITE); setPadding(0, 16, 0, 0) }); wrap.addView(tosText)
 
             androidx.appcompat.app.AlertDialog.Builder(this)
                 .setTitle("Editar Textos do App").setView(ScrollView(this).apply { addView(wrap) })
@@ -130,7 +133,8 @@ class MainActivity : AppCompatActivity() {
                         "share_text" to shareText.text.toString(),
                         "ia_welcome" to iaWelcome.text.toString(),
                         "ia_invite" to iaInvite.text.toString(),
-                        "ia_discord" to iaDiscord.text.toString()
+                        "ia_discord" to iaDiscord.text.toString(),
+                        "tos_content" to tosText.text.toString()
                     )
                     db.collection("config").document("texts").set(data)
                     Toast.makeText(this, "Textos atualizados!", Toast.LENGTH_SHORT).show()
