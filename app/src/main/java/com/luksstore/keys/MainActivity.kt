@@ -46,29 +46,27 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        // =====================================================================
-        // LOGIN DO ADMIN
-        // =====================================================================
         val emailAdmin = "storeluks2@gmail.com"
-        val senhaAdmin = "COLOQUE_A_SENHA_AQUI" // <--- TROQUE PELA SENHA QUE VOCÊ CRIOU NO FIREBASE
+        val senhaAdmin = "LuksAdmin2025!"
 
-        val currentUser = FirebaseAuth.getInstance().currentUser
-        if (currentUser != null) {
-            iniciarPainel()
-        } else {
-            FirebaseAuth.getInstance().signInWithEmailAndPassword(emailAdmin, senhaAdmin)
-                .addOnCompleteListener { task ->
-                    if (task.isSuccessful) {
-                        iniciarPainel()
-                    } else {
-                        android.app.AlertDialog.Builder(this)
-                            .setTitle("Erro de Acesso")
-                            .setMessage("Verifique a senha. Erro: ${task.exception?.message}")
-                            .setPositiveButton("OK") { _, _ -> finish() }
-                            .show()
-                    }
+        // FORÇA O LOGIN (Limpa qualquer cache antigo de outro usuário)
+        FirebaseAuth.getInstance().signOut()
+        
+        FirebaseAuth.getInstance().signInWithEmailAndPassword(emailAdmin, senhaAdmin)
+            .addOnCompleteListener { task ->
+                if (task.isSuccessful) {
+                    Toast.makeText(this, "Login Concedido 👑", Toast.LENGTH_SHORT).show()
+                    iniciarPainel()
+                } else {
+                    // Se der erro, mostra EXATAMENTE o que o Firebase falou
+                    android.app.AlertDialog.Builder(this)
+                        .setTitle("Erro de Acesso Crítico")
+                        .setMessage("Não foi possível logar.\n\nVerifique se a senha é exatamente 'LuksAdmin2025!' no Firebase.\n\nDetalhe do erro: ${task.exception?.message}")
+                        .setCancelable(false)
+                        .setPositiveButton("Fechar App") { _, _ -> finish() }
+                        .show()
                 }
-        }
+            }
     }
 
     private fun iniciarPainel() {
