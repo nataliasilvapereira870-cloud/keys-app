@@ -46,9 +46,11 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        // LOGIN ADMIN
+        // =====================================================================
+        // LOGIN DO ADMIN
+        // =====================================================================
         val emailAdmin = "storeluks2@gmail.com"
-        val senhaAdmin = "LuksAdmin2025!" 
+        val senhaAdmin = "COLOQUE_A_SENHA_AQUI" // <--- TROQUE PELA SENHA QUE VOCÊ CRIOU NO FIREBASE
 
         val currentUser = FirebaseAuth.getInstance().currentUser
         if (currentUser != null) {
